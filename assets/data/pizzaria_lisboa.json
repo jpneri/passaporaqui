@@ -1,0 +1,69 @@
+{
+  "id": "pizzaria_lisboa",
+  "nome": "Pizzaria Lisboa",
+  "preco": "$$$",
+  "endereco": "Bairro Do Avillez - Rua Nova Da Trindade, 18.",
+  "codigoPostal": "1200-303 Lisboa",
+  "telefone": "+ 351 215 830 290",
+  "categoria": "Culinária Italiana",
+  "classificacao": 4.3,
+  "totalAvaliacoes": 88780,
+  "imagensDestaque": ["assets/images/comercio.png"],
+  "descricao": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+  "localizacao": { "lat": 38.7223, "lng": -9.1393 },
+  "paradasTransporte": [
+    { "rua": "R. João Cachoeiras", "linhas": ["166", "348D", "362C"], "distancia": "200 metros" },
+    { "rua": "R. Joaquim Floriano", "linhas": ["162", "322C"], "distancia": "180 metros" }
+  ],
+  "atendimento": {
+    "status": "Aberto agora, fecha às 21h",
+    "comodidades": "Estacionamento • Wi-Fi • Petfriendly • Opções Vegetarianas • Opções sem glúten • Aceita cartão",
+    "beneficios": [
+      { "nivel": 2, "titulo": "porque é nível 2:", "texto": "10% de desconto reservando pela app" },
+      { "nivel": 3, "titulo": "atinja o nível 3 para conseguir:", "texto": "15% de desconto reservando pela app" }
+    ],
+    "horarios": [
+      { "dia": "Segunda-Feira", "horario": "das 08:00 às 18:00" },
+      { "dia": "Terça-Feira", "horario": "das 08:00 às 18:00" },
+      { "dia": "Quarta-Feira", "horario": "das 08:00 às 18:00" },
+      { "dia": "Quinta-Feira", "horario": "das 08:00 às 18:00" },
+      { "dia": "Sexta-Feira", "horario": "das 08:00 às 18:00" },
+      { "dia": "Sábado", "horario": "fechado." },
+      { "dia": "Domingo", "horario": "fechado." },
+      { "dia": "Feriado", "horario": "fechado." }
+    ]
+  },
+  "avaliacoes": {
+    "destaque": {
+      "nome": "MARCELO A.",
+      "cargo": "Caçador de Recompensas, Guru de Alguma Coisa",
+      "nota": 5.0,
+      "texto": "amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. velit officia consequat duis enim velit."
+    },
+    "criterios": [
+      { "label": "Variedade", "nota": 4.3 },
+      { "label": "Limpeza", "nota": 4.3 },
+      { "label": "Preço", "nota": 4.3 },
+      { "label": "Localização", "nota": 4.3 }
+    ],
+    "lista": [
+      { "nome": "ALEXANDRE M.", "cargo": "Caçador de Recompensas", "nota": 5.0, "texto": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", "imagens": ["assets/images/bolo.jpg", "assets/images/comercio.png", "assets/images/foto_colaborador.png", "assets/images/pizza.jpg"], "util": 25 },
+      { "nome": "SOFIA A.", "cargo": "Explorador Aprendiz", "nota": 5.0, "texto": "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt", "imagens": [], "util": 12 }
+    ]
+  },
+  "posts": [
+    { "id": "pizzaria_lisboa_post1", "nome": "Pizzaria Lisboa", "img": "assets/images/post1.jpg", "desc": "As nossas entradinhas mudaram! Agora o trio de molhos tem uma maior variedade, sem custo adicional. Venha visitar-nos!", "avatar": "assets/images/vote_est_1.png", "tipo": 1, "categoria": "todas" },
+    { "id": "pizzaria_lisboa_post2", "nome": "Pizzaria Lisboa", "img": "assets/images/post2.png", "desc": "Compre um almoço executivo durante 5 dias e ganhe um café expresso! Não é necessário reservar. Consulte as regras.", "avatar": "assets/images/vote_est_1.png", "tipo": 2, "hashtags": ["#nível3", "#nível4", "#fidelidade"], "promocao": { "validade": "Válido de 12/12/2024 a 12/02/2025", "limite": "Limitado a 10 utilizações por cliente", "codigo": "Forneça o código PASSAPORAQUI à chegada" }, "categoria": "benefícios" },
+    { "id": "pizzaria_lisboa_post3", "nome": "Pizzaria Lisboa", "desc": "Dia 4 de março, a partir das 16 horas, música ao vivo com a banda Sherlock Holmes!", "avatar": "assets/images/vote_est_1.png", "tipo": 3, "hashtags": ["#evento"], "categoria": "eventos" },
+    { "id": "pizzaria_lisboa_post4", "nome": "Pizzaria Lisboa", "img": "assets/images/post1.jpg", "desc": "As nossas entradinhas mudaram! Agora o trio de molhos tem uma maior variedade, sem custo adicional. Venha visitar-nos!", "avatar": "assets/images/vote_est_1.png", "tipo": 1, "categoria": "todas" }
+  ],
+  "fotos": [
+    { "img": "assets/images/vote_est_1.png", "filtro": "menu" },
+    { "img": "assets/images/vote_est_2.png", "filtro": "interior" },
+    { "img": "assets/images/vote_est_3.png", "filtro": "interior" },
+    { "img": "assets/images/vote_est_4.png", "filtro": "exterior" },
+    { "img": "assets/images/vote_est_5.png", "filtro": "de clientes" },
+    { "img": "assets/images/vote_est_6.png", "filtro": "de clientes" }
+  ],
+  "filtrosFotos": ["mostrar todas", "menu", "interior", "exterior", "de clientes"]
+}
