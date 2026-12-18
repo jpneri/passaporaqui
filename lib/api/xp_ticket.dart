@@ -153,6 +153,15 @@ const int kXpTicketsCustoRegistrarEstabelecimento = 10;
 /// Bilhetes ativos deduzidos por cada check-in no estabelecimento (sheet Check-in).
 const int kXpTicketsCustoCheckin = 10;
 
+/// Mostrar aviso de consumo só quando restam estes bilhetes ativos ou menos.
+const int kXpTicketsAvisoSaldoBaixo = 20;
+
+/// Esconde o aviso enquanto o saldo não é conhecido; mostra só com ≤ [kXpTicketsAvisoSaldoBaixo].
+bool deveMostrarAvisoConsumoTickets(int? ativosAtuais) {
+  if (ativosAtuais == null) return false;
+  return ativosAtuais <= kXpTicketsAvisoSaldoBaixo;
+}
+
 /// Valores aceites em `?estado=` na API.
 const Set<String> kXpTicketEstadoQueryValues = {
   'ativo',

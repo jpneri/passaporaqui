@@ -60,6 +60,7 @@ class _VotarEstabelecimentosPageState extends State<VotarEstabelecimentosPage> {
   bool _loading = true;
   bool _isFavoritando = false;
   String? _erro;
+  int? _bilhetesAtivos;
 
   Future<void> _carregarEstabelecimentos() async {
     if (!mounted) return;
@@ -112,6 +113,14 @@ class _VotarEstabelecimentosPageState extends State<VotarEstabelecimentosPage> {
   void initState() {
     super.initState();
     _carregarEstabelecimentos();
+    _loadBilhetesAtivos();
+  }
+
+  Future<void> _loadBilhetesAtivos() async {
+    await widget.preferencesService.init();
+    final ativos = await XpService(widget.preferencesService).getAtivosAtuais();
+    if (!mounted) return;
+    setState(() => _bilhetesAtivos = ativos);
   }
 
   void _toggleSelecionado(int index) {
@@ -225,6 +234,18 @@ class _VotarEstabelecimentosPageState extends State<VotarEstabelecimentosPage> {
     Navigator.of(context).pop(votadosParaPerfil);
   }
 
+  Widget _wrapTicketAviso(Widget child) {
+    if (!deveMostrarAvisoConsumoTickets(_bilhetesAtivos)) return child;
+    return NotificationCardOverlay(
+      dismissTag: 'votar_estabelecimentos',
+      text: 'Cada voto consome 5 Tickets',
+      variant: NotificationCardVariant.ticket,
+      margin: const EdgeInsets.symmetric(vertical: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -302,13 +323,8 @@ class _VotarEstabelecimentosPageState extends State<VotarEstabelecimentosPage> {
           ),
         ],
       ),
-      body: NotificationCardOverlay(
-        dismissTag: 'votar_estabelecimentos',
-        text: 'Cada voto consome 5 Tickets',
-        variant: NotificationCardVariant.ticket,
-        margin: const EdgeInsets.symmetric(vertical: 0),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: SafeArea(
+      body: _wrapTicketAviso(
+        SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12.0),
             child: Column(

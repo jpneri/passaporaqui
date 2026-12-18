@@ -9,6 +9,7 @@ import 'package:carris_passageiro/home/pages/favoritos/empresa_detalhe_page.dart
 import 'package:carris_passageiro/home/pages/profile_page.dart';
 import 'package:carris_passageiro/services/preferences_service.dart';
 import 'package:carris_passageiro/services/tickets_balance_notifier.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 class CheckinBottomSheet extends StatefulWidget {
   const CheckinBottomSheet({
@@ -39,6 +40,10 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
   bool _showingCheckinError = false;
   /// Índice do card em estado de loading (simulação de envio de check-in).
   int? _checkinLoadingIndex;
+  bool _mapReady = false;
+  /// Só segue os cards no mapa depois de o utilizador fazer scroll na lista.
+  bool _followCardsOnMap = false;
+  int? _bilhetesAtivos;
 
   static const double _sheetSizeNormal = 0.9;
   static const double _sheetSizeError = 0.38;
@@ -55,6 +60,7 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
     super.initState();
     _estabelecimentosService = EstabelecimentosService(widget.preferencesService);
     _loadUserLocation();
+    _loadBilhetesAtivos();
     _searchController.addListener(() {
       if (mounted) {
         setState(() {
@@ -108,7 +114,7 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
   }
 
   void _onScrollEstablishments() {
-    if (!mounted || _userLocation == null) return;
+    if (!mounted || _userLocation == null || !_followCardsOnMap) return;
     final list = _filteredEstablishments;
     if (list.isEmpty) return;
     final position = _scrollController.position;
@@ -155,29 +161,42 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
     super.dispose();
   }
 
+  Future<void> _loadBilhetesAtivos() async {
+    await widget.preferencesService.init();
+    final ativos = await XpService(widget.preferencesService).getAtivosAtuais();
+    if (!mounted) return;
+    setState(() => _bilhetesAtivos = ativos);
+  }
+
+  void _recenterOnUserIfNeeded() {
+    if (!_mapReady || _userLocation == null || _followCardsOnMap) return;
+    _mapController.move(_userLocation!, 16);
+  }
+
   Future<void> _loadUserLocation() async {
     await widget.preferencesService.init();
-    double? lat = await widget.preferencesService.getUserLatitude();
-    double? lng = await widget.preferencesService.getUserLongitude();
+    final lat = await widget.preferencesService.getUserLatitude();
+    final lng = await widget.preferencesService.getUserLongitude();
     if (lat != null && lng != null && mounted) {
       setState(() => _userLocation = LatLng(lat, lng));
-      _loadEstabelecimentosProximos();
-      return;
     }
     try {
       final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
+        desiredAccuracy: LocationAccuracy.bestForNavigation,
       );
-      if (mounted) {
-        setState(() => _userLocation = LatLng(pos.latitude, pos.longitude));
-        _loadEstabelecimentosProximos();
-      }
+      if (!mounted) return;
+      await widget.preferencesService.setUserLocation(
+        pos.latitude,
+        pos.longitude,
+      );
+      setState(() => _userLocation = LatLng(pos.latitude, pos.longitude));
+      _recenterOnUserIfNeeded();
     } catch (_) {
-      if (mounted) {
+      if (_userLocation == null && mounted) {
         setState(() => _userLocation = const LatLng(38.7223, -9.1393));
-        _loadEstabelecimentosProximos();
       }
     }
+    if (mounted) _loadEstabelecimentosProximos();
   }
 
   Future<void> _loadEstabelecimentosProximos() async {
@@ -318,34 +337,36 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
                   },
                 )
               else ...[
-                Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7D6),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset('assets/icons/ticket.png',
-                          width: 22, height: 22),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'Cada checkin consome 10 Tickets',
-                          style: TextStyle(
-                            color: Color(0xFFB89A00),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
+                if (deveMostrarAvisoConsumoTickets(_bilhetesAtivos)) ...[
+                  Container(
+                    width: double.infinity,
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7D6),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset('assets/icons/ticket.png',
+                            width: 22, height: 22),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            'Cada checkin consome 10 Tickets',
+                            style: TextStyle(
+                              color: Color(0xFFB89A00),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 18),
+                  const SizedBox(height: 18),
+                ],
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: SizedBox(
@@ -359,11 +380,15 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
                               center: _userLocation,
                               zoom: 16,
                               interactiveFlags: InteractiveFlag.none,
+                              onMapReady: () {
+                                _mapReady = true;
+                                _recenterOnUserIfNeeded();
+                              },
                             ),
                             children: [
                               TileLayer(
                                 urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    ApiConfig.tileUrl,
                                 userAgentPackageName:
                                     'com.example.carris_passageiro',
                               ),
@@ -459,7 +484,15 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
                     }
                     return SizedBox(
                       height: cardsStripHeight,
-                      child: ListView.separated(
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification is ScrollUpdateNotification &&
+                              notification.dragDetails != null) {
+                            _followCardsOnMap = true;
+                          }
+                          return false;
+                        },
+                        child: ListView.separated(
                         controller: _scrollController,
                         scrollDirection: Axis.horizontal,
                         itemCount: list.length,
@@ -504,6 +537,7 @@ class _CheckinBottomSheetState extends State<CheckinBottomSheet> {
                             ),
                           );
                         },
+                      ),
                       ),
                     );
                   },

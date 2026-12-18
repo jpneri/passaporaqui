@@ -4,8 +4,6 @@ import 'package:carris_passageiro/api/api_config.dart';
 import 'package:carris_passageiro/services/preferences_service.dart';
 import 'package:http/http.dart' as http;
 
-const String _openMapsBaseUrl = 'https://nominatim.openstreetmap.org/search';
-
 /// Serviço para buscar estabelecimentos no onboarding.
 /// Doc: /doc/rotas
 ///
@@ -86,7 +84,7 @@ class OnboardingSearchPlacesService {
   }) async {
     final query = moradaQuery.trim();
     if (query.isEmpty) return [];
-    final uri = Uri.parse(_openMapsBaseUrl).replace(queryParameters: {
+    final uri = Uri.parse('${ApiConfig.nominatimUrl}/search').replace(queryParameters: {
       'q': query,
       'format': 'jsonv2',
       'addressdetails': '1',
@@ -98,7 +96,7 @@ class OnboardingSearchPlacesService {
         uri,
         headers: {
           'Accept': 'application/json',
-          'User-Agent': 'passaporaqui-app',
+          'User-Agent': ApiConfig.userAgentPackage,
         },
       );
       if (response.statusCode != 200) return [];

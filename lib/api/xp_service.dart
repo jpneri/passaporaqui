@@ -634,6 +634,14 @@ class XpService {
       mensagem: 'Não foi possível consumir bilhetes. Tente novamente.',
     );
   }
+
+  /// Saldo de bilhetes ativos. `null` se ainda não for possível decidir o aviso.
+  Future<int?> getAtivosAtuais() async {
+    final out = await getTickets(estado: 'ativo');
+    if (out.unauthorized || out.userNotFound || out.serverError) return null;
+    if (!out.success && out.creditoDiario == null) return null;
+    return out.creditoDiario?.ativosAtuais ?? out.tickets.length;
+  }
 }
 
 /// Dados de nível/rank para o perfil (valores dinâmicos).

@@ -47,7 +47,24 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Precisamos da sua localização para mostrar rotas e estimar tempos de viagem.</string>
-	<key>NSUserNotificationUsageDescription</key>
-	<string>Precisamos enviar notificações para avisos importantes.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Usamos a câmara para tirar fotografias de estabelecimentos e conteúdos que pretende partilhar.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Usamos a sua biblioteca de fotografias para escolher imagens a partilhar na aplicação.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Permite guardar imagens da aplicação na sua biblioteca de fotografias.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>passaporaqui.verify</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>passaporaqui</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

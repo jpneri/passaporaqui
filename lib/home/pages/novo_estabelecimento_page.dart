@@ -5,6 +5,7 @@ import 'package:carris_passageiro/api/nominatim_service.dart';
 import 'package:carris_passageiro/utils/estabelecimento_validators.dart';
 import 'package:carris_passageiro/widgets/campo_com_validacao.dart';
 import 'dados_estabelecimento_page.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 class NovoEstabelecimentoPage extends StatefulWidget {
   final Map<String, dynamic>? dadosIniciais;
@@ -356,7 +357,7 @@ class _NovoEstabelecimentoPageState extends State<NovoEstabelecimentoPage> {
                             children: [
                               TileLayer(
                                 urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    ApiConfig.tileUrl,
                                 userAgentPackageName:
                                     'com.example.carris_passageiro',
                               ),

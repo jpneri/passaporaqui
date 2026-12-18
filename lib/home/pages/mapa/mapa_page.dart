@@ -10,6 +10,7 @@ import 'package:carris_passageiro/api/api.dart';
 import 'package:carris_passageiro/home/pages/mapa/widgets/draggable_mapa_bottom_sheet.dart';
 import 'package:carris_passageiro/services/preferences_service.dart';
 import 'package:carris_passageiro/widgets/top_profile_header.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 class MapaPage extends StatefulWidget {
   final VoidCallback? onOpenProfile;
@@ -329,8 +330,8 @@ class _MapaPageState extends State<MapaPage> {
                     children: [
                       TileLayer(
                         urlTemplate: isDarkMap
-                            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                            : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            ? ApiConfig.tileDarkUrl
+                            : ApiConfig.tileUrl,
                         subdomains: isDarkMap ? ['a', 'b', 'c', 'd'] : [],
                         userAgentPackageName: 'com.example.carris_passageiro',
                       ),

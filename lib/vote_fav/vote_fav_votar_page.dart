@@ -379,6 +379,20 @@ class _VoteFavSucessoPage extends StatefulWidget {
 
 class _VoteFavSucessoPageState extends State<_VoteFavSucessoPage> {
   bool _concluindo = false;
+  int? _bilhetesAtivos;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBilhetesAtivos();
+  }
+
+  Future<void> _loadBilhetesAtivos() async {
+    await widget.preferencesService.init();
+    final ativos = await XpService(widget.preferencesService).getAtivosAtuais();
+    if (!mounted) return;
+    setState(() => _bilhetesAtivos = ativos);
+  }
 
   Future<void> _onConcluirVotacao(BuildContext context) async {
     if (_concluindo) return;
@@ -631,16 +645,18 @@ class _VoteFavSucessoPageState extends State<_VoteFavSucessoPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Consome $kXpTicketsCustoVotarEstabelecimentos bilhetes ativos',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 11 * rw,
-                            color: const Color(0xFF555555),
+                        if (deveMostrarAvisoConsumoTickets(_bilhetesAtivos)) ...[
+                          Text(
+                            'Consome $kXpTicketsCustoVotarEstabelecimentos bilhetes ativos',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 11 * rw,
+                              color: const Color(0xFF555555),
+                            ),
                           ),
-                        ),
-                        SizedBox(height: _rh(context, 10)),
+                          SizedBox(height: _rh(context, 10)),
+                        ],
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(

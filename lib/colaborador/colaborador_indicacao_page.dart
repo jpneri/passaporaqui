@@ -21,6 +21,7 @@ import 'package:carris_passageiro/services/preferences_service.dart';
 import 'package:carris_passageiro/vote_fav/vote_fav_welcome_page.dart';
 import 'package:carris_passageiro/utils/tap_feedback.dart';
 import 'package:carris_passageiro/widgets/animated_notification_card.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 class ColaboradorIndicacaoPage extends StatefulWidget {
   final int etapa;
@@ -1646,7 +1647,7 @@ class _ColaboradorIndicacaoPageState extends State<ColaboradorIndicacaoPage>
                                         children: [
                                           TileLayer(
                                             urlTemplate:
-                                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                                ApiConfig.tileUrl,
                                             userAgentPackageName:
                                                 'com.example.carris_passageiro',
                                           ),

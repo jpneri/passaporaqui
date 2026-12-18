@@ -32,7 +32,7 @@ class _ProfileHeroManualAdjustments {
   );
 
   static const title = _HeaderGroupAdjust(
-    offset: Offset(0, -14),
+    offset: Offset(0, -36),
     scale: 1.08,
   );
 
@@ -305,41 +305,6 @@ class _ProfileHeroHeaderState extends State<ProfileHeroHeader> {
                 ),
               ),
               Positioned(
-                top: titleTop,
-                left: titleHorizontalInset,
-                right: titleHorizontalInset,
-                child: GestureDetector(
-                  onTap: widget.onTitleTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: titleWidth),
-                        child: Text(
-                          _title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: const Color(0xFF343434),
-                            fontSize:
-                                ((width * 0.038).clamp(10.0, 19.0) * titleAdjust.scale)
-                                    .clamp(12.0, 24.0),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      _CircularEditButton(
-                        size: (editButtonSize * titleAdjust.scale).clamp(28.0, 46.0),
-                        onTap: widget.onTitleTap,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
                 left: progressLeft,
                 width: progressBlockWidth,
                 top: progressTop,
@@ -460,6 +425,44 @@ class _ProfileHeroHeaderState extends State<ProfileHeroHeader> {
                   ],
                 ),
               ),
+              Positioned(
+                top: titleTop,
+                left: titleHorizontalInset,
+                right: titleHorizontalInset,
+                child: GestureDetector(
+                  onTap: widget.onTitleTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: titleWidth),
+                          child: Text(
+                            _title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: const Color(0xFF343434),
+                              fontSize:
+                                  ((width * 0.038).clamp(10.0, 19.0) * titleAdjust.scale)
+                                      .clamp(12.0, 24.0),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _CircularEditButton(
+                          size: (editButtonSize * titleAdjust.scale).clamp(28.0, 46.0),
+                          onTap: widget.onTitleTap,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ],
           );
         },
@@ -479,28 +482,33 @@ class _CircularEditButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const minTap = 48.0;
+    final extra = size < minTap ? (minTap - size) / 2 : 0.0;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xFFD93A63),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.10),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Icon(
-          Icons.edit_outlined,
-          size: size * 0.48,
-          color: Colors.white,
+      child: Padding(
+        padding: EdgeInsets.all(extra),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFFD93A63),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.10),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.edit_outlined,
+            size: size * 0.48,
+            color: Colors.white,
+          ),
         ),
       ),
     );

@@ -448,9 +448,6 @@ class _ProfileContent extends StatelessWidget {
                     color: Color(0xFF000000),
                     letterSpacing: 1.1)),
             const SizedBox(height: 10),
-            _MenuItem('A Minha Conta Carris Metropolitana',
-                'assets/icons/a_minha_conta_carris.png',
-                onTap: () {}),
             _MenuItem('A Minha Conta de Gerente',
                 'assets/icons/minha_conta_gerente.png', onTap: () {
               Navigator.of(context).push(
@@ -2014,8 +2011,7 @@ class _PerfilBottomSheetState extends State<_PerfilBottomSheet> {
                           ),
                           CircleAvatar(
                             radius: avatarRadius,
-                            backgroundImage: const NetworkImage(
-                                'https://static.toiimg.com/thumb/msid-95984134,width-1280,height-720,imgsize-20674,resizemode-6,overlay-toi_sw,pt-32,y_pad-40/photo.jpg'),
+                            backgroundImage: const AssetImage('assets/images/profile_person1.jpg'),
                           ),
                           Image.asset(
                             quadros[quadroSelecionado],
@@ -2850,6 +2846,20 @@ class _RegistarEstabelecimentoBottomSheetState
     extends State<_RegistarEstabelecimentoBottomSheet> {
   final DraggableScrollableController _sheetController =
       DraggableScrollableController();
+  int? _bilhetesAtivos;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBilhetesAtivos();
+  }
+
+  Future<void> _loadBilhetesAtivos() async {
+    await widget.preferencesService.init();
+    final ativos = await XpService(widget.preferencesService).getAtivosAtuais();
+    if (!mounted) return;
+    setState(() => _bilhetesAtivos = ativos);
+  }
 
   @override
   void dispose() {
@@ -2900,31 +2910,33 @@ class _RegistarEstabelecimentoBottomSheetState
                         fontWeight: FontWeight.w500, fontSize: 28),
                   ),
                   const SizedBox(height: 16),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF9C4),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    child: Row(
-                      children: [
-                        Image.asset('assets/images/ticket.png',
-                            width: 28, height: 28),
-                        const SizedBox(width: 10),
-                        const Expanded(
-                          child: Text(
-                            'Cada indicação consome 10 Tickets',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 15,
-                                color: Color(0xFFB88600)),
+                  if (deveMostrarAvisoConsumoTickets(_bilhetesAtivos)) ...[
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF9C4),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      child: Row(
+                        children: [
+                          Image.asset('assets/images/ticket.png',
+                              width: 28, height: 28),
+                          const SizedBox(width: 10),
+                          const Expanded(
+                            child: Text(
+                              'Cada indicação consome 10 Tickets',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 15,
+                                  color: Color(0xFFB88600)),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
+                    const SizedBox(height: 24),
+                  ],
                   IndicacaoFormContent(
                     etapa: 1,
                     hintMorada: 'Rua Nova da Trindade, 18, Lisboa',

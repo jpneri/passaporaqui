@@ -13,6 +13,7 @@ import 'package:carris_passageiro/api/xp_referencia_tipo.dart';
 import 'package:carris_passageiro/api/xp_service.dart';
 import 'package:carris_passageiro/services/preferences_service.dart';
 import 'package:carris_passageiro/utils/tap_feedback.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 /// Conteúdo do formulário de indicação (categoria, morada, cards, "novidade").
 /// Usado em ColaboradorIndicacaoPage e no modal Registar Estabelecimento.
@@ -1520,7 +1521,7 @@ class _IndicacaoFormContentState extends State<IndicacaoFormContent>
                               children: [
                                 TileLayer(
                                   urlTemplate:
-                                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                      ApiConfig.tileUrl,
                                   userAgentPackageName:
                                       'com.example.carris_passageiro',
                                 ),

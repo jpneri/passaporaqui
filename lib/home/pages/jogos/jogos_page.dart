@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:carris_passageiro/api/estabelecimentos_service.dart';
 import 'package:carris_passageiro/api/reservas_service.dart';
 import 'package:carris_passageiro/models/estabelecimento_detalhe.dart';
 import 'package:carris_passageiro/services/preferences_service.dart';
 import 'package:carris_passageiro/home/pages/profile_page.dart';
+import 'package:carris_passageiro/home/pages/jogos/jogo_webview_page.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 /// Converte valor vindo do JSON (List<dynamic> ou null) para List<String> sem cast direto.
 List<String> _hashtagsToList(dynamic value) {
@@ -44,6 +47,22 @@ Widget _imageFromUrlOrAsset(
     );
   }
   return Image.asset(path, width: width, height: height, fit: fit);
+}
+
+class _JogoDef {
+  final String titulo;
+  final String subtitulo;
+  final String imageUrl;
+  final String? url;
+  final bool visivel;
+
+  const _JogoDef({
+    required this.titulo,
+    required this.subtitulo,
+    required this.imageUrl,
+    this.url,
+    this.visivel = true,
+  });
 }
 
 class JogosPage extends StatefulWidget {
@@ -96,6 +115,54 @@ class _JogosPageState extends State<JogosPage> {
     }
   }
 
+  static final _todosJogos = [
+    _JogoDef(
+      titulo: 'Tetris',
+      subtitulo: 'jogue online',
+      imageUrl: 'assets/images/jogos/jogos1.png',
+      url: ApiConfig.gameBaseUrl.isEmpty ? null : '${ApiConfig.gameBaseUrl}/jogos/tetris',
+    ),
+    // Oculto por agora; manter o código para reactivar depois.
+    _JogoDef(
+      titulo: 'Estacionamento',
+      subtitulo: 'jogue online',
+      imageUrl: 'assets/images/jogos/jogos2.png',
+      visivel: false,
+    ),
+    _JogoDef(
+      titulo: 'Snake',
+      subtitulo: 'jogue online',
+      imageUrl: 'assets/images/jogos/jogos3.png',
+      url: ApiConfig.gameBaseUrl.isEmpty ? null : '${ApiConfig.gameBaseUrl}/jogos/cobra',
+    ),
+  ];
+
+  List<_JogoDef> get _jogosVisiveis => _todosJogos
+      .where((j) => j.visivel && (j.url != null && j.url!.isNotEmpty))
+      .toList();
+
+  void _abrirJogo(_JogoDef jogo) {
+    final url = jogo.url;
+    if (url == null || url.isEmpty) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => JogoWebViewPage(titulo: jogo.titulo, url: url),
+      ),
+    );
+  }
+
+  void _partilharJogo() {
+    final jogos = _jogosVisiveis;
+    if (jogos.isEmpty) return;
+    final jogo = jogos[_currentPage.clamp(0, jogos.length - 1)];
+    final buffer = StringBuffer('Estou a jogar ${jogo.titulo} no Passa Por Aqui!');
+    if (jogo.url != null && jogo.url!.isNotEmpty) {
+      buffer.write('\n${jogo.url}');
+    }
+    Share.share(buffer.toString());
+  }
+
+  // ignore: unused_element
   void _abrirMenuLateral() {
     final e = _estabelecimento;
     if (e == null) return;
@@ -221,12 +288,15 @@ class _JogosPageState extends State<JogosPage> {
                       ),
                     ),
                   ),
-                  GestureDetector(
-                    onTap: _abrirMenuLateral,
-                    child: Image.asset(
-                      'assets/images/ondas.png',
-                      height: 28,
+                  IconButton(
+                    icon: Image.asset(
+                      'assets/icons/tabler-icon-send.png',
+                      width: 24,
+                      height: 24,
+                      color: const Color(0xFF222222),
                     ),
+                    onPressed: _partilharJogo,
+                    splashRadius: 22,
                   ),
                 ],
               ),
@@ -294,22 +364,14 @@ class _JogosPageState extends State<JogosPage> {
                           onPageChanged: (i) {
                             setState(() => _currentPage = i);
                           },
-                          children: const [
-                            _JogoCard(
-                              imageUrl: 'assets/images/jogos/jogos1.png',
-                              subtitulo: 'jogue online',
-                              titulo: 'Tetris',
-                            ),
-                            _JogoCard(
-                              imageUrl: 'assets/images/jogos/jogos2.png',
-                              subtitulo: 'jogue online',
-                              titulo: 'Estacionamento',
-                            ),
-                            _JogoCard(
-                              imageUrl: 'assets/images/jogos/jogos3.png',
-                              subtitulo: 'jogue online',
-                              titulo: 'Snake',
-                            ),
+                          children: [
+                            for (final jogo in _jogosVisiveis)
+                              _JogoCard(
+                                imageUrl: jogo.imageUrl,
+                                subtitulo: jogo.subtitulo,
+                                titulo: jogo.titulo,
+                                onJogar: () => _abrirJogo(jogo),
+                              ),
                           ],
                         ),
                       ),
@@ -323,7 +385,7 @@ class _JogosPageState extends State<JogosPage> {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(3, (i) {
+                children: List.generate(_jogosVisiveis.length, (i) {
                   final selected = _currentPage == i;
                   return AnimatedScale(
                     scale: selected ? 1.08 : 1.0,
@@ -547,10 +609,12 @@ class _JogoCard extends StatelessWidget {
   final String imageUrl;
   final String subtitulo;
   final String titulo;
+  final VoidCallback? onJogar;
   const _JogoCard({
     required this.imageUrl,
     required this.subtitulo,
     required this.titulo,
+    this.onJogar,
   });
 
   @override
@@ -562,7 +626,9 @@ class _JogoCard extends StatelessWidget {
         return SizedBox(
           width: w,
           height: h,
-          child: DecoratedBox(
+          child: GestureDetector(
+            onTap: onJogar,
+            child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
               border: Border.all(color: Colors.black12, width: 1),
@@ -644,7 +710,7 @@ class _JogoCard extends StatelessWidget {
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed: () {},
+                              onPressed: onJogar,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFFFD600),
                                 foregroundColor: Colors.black,
@@ -680,6 +746,7 @@ class _JogoCard extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
         );
       },
@@ -724,7 +791,7 @@ class _EmpresaMapaCardInterativo extends StatelessWidget {
                     children: [
                       TileLayer(
                         urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            ApiConfig.tileUrl,
                         userAgentPackageName: 'com.example.carris_passageiro',
                       ),
                       MarkerLayer(

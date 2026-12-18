@@ -6,92 +6,122 @@ Aplicativo móvel para passageiros, desenvolvido em Flutter. O app oferece auten
 
 ## Principais funcionalidades
 
-- Autenticação por link de acesso e validação de token.
+- Autenticação por link de acesso (magic link) e validação de token.
 - Onboarding com pesquisa de lugares e estabelecimentos.
-- Mapa com estabelecimentos e check-in.
+- Mapa com estabelecimentos, check-in e geocodificação.
 - Votação, favoritos e avaliação de estabelecimentos.
 - Reservas e confirmação de presença.
-- Jogos acessados por WebView.
+- Jogos acessados por WebView (servidos pelo painel Motoristas).
 - Cartões de fidelidade, tickets e pontos de experiência.
 - Perfil, indicações e notificações.
-- Abertura do aplicativo por deep link (scheme próprio).
+- Abertura do aplicativo por deep link (App Link Android + scheme passaporaqui).
 
 ## Stack tecnológico
 
 | Camada | Tecnologia |
 |---|---|
-| Framework | Flutter 3 com Dart 3 |
-| HTTP | Pacote `http` |
-| Mapas | Tiles públicos de mapas e serviço de geocodificação |
-| WebView | Componente de navegador embutido para jogos |
-| Armazenamento local | Preferências do dispositivo |
-| Plataformas | Android, iOS, Web, Linux, macOS e Windows |
+| Framework | Flutter 3.35.x (pin 3.35.7) / Dart 3 |
+| HTTP | Pacote http |
+| Mapas | flutter_map + tiles configuráveis + Nominatim configurável |
+| WebView | webview_flutter (jogos) |
+| Armazenamento local | Preferências do dispositivo e armazenamento seguro |
+| Deep links | app_links + App Link Android + scheme passaporaqui (iOS/Android) |
 
 ## Arquitetura
 
-O aplicativo é organizado por domínio em `lib/`. A configuração central da API fica em `lib/api/api_config.dart` e recebe os valores no build. Os serviços HTTP por domínio ficam em `lib/api/`, as telas principais em `lib/home/`, e os fluxos de votação e favoritos em `lib/vote_fav/`.
-
-## Estrutura de diretórios
-
-```text
-android/        Projeto Android
-ios/            Projeto iOS
-web/ linux/ macos/ windows/  Plataformas adicionais
-lib/api/        Configuração e serviços HTTP
-lib/home/       Telas principais (mapa, jogos, perfil)
-lib/vote_fav/   Votação e favoritos
-lib/colaborador/ Fluxos de indicação
-lib/widgets/    Componentes reutilizáveis
-lib/theme/      Tema e estilos
-assets/         Imagens e animações do produto
-pubspec.yaml    Dependências e configuração do Flutter
-```
+O aplicativo é organizado por domínio em lib/. A configuração central fica em lib/api/api_config.dart e recebe os valores no build. Os serviços HTTP por domínio ficam em lib/api/, as telas principais em lib/home/, e os fluxos de votação e favoritos em lib/vote_fav/.
 
 ## Requisitos
 
-- Flutter 3.0 ou superior com Dart 3.
-- Android Studio ou Xcode para compilar.
-- Acesso à internet para mapas e geocodificação.
+- Flutter 3.35.x (pin 3.35.7; ver .fvmrc; AGP 8.9.1 / Gradle 8.11.1 / Kotlin 2.1.0). **Não usar Flutter 3.50+ sem atualizar o projeto**: o Flutter 3.50 exige Gradle >= 9.3.1 e AGP >= 9.3.1, incompatíveis com o build atual.
+- Android Studio/JDK 17+ e Android SDK/NDK para Android.
+- Xcode e CocoaPods para iOS.
+- Acesso à internet para mapas, geocodificação e jogos.
 
-## Configuração de build
-
-Os valores de ambiente são aplicados no build. Variáveis aceitas:
+## Configuração de build (dart-define)
 
 | Variável | Obrigatória | Descrição |
 |---|---|---|
-| `API_BASE_URL` | Sim | Endereço base da API. |
-| `API_PATH` | Não | Prefixo das rotas da API (por omissão, o prefixo versionado do projeto). |
-| `GAME_BASE_URL` | Não | Endereço base dos jogos abertos em WebView. |
-| `NOMINATIM_URL` | Não | Endereço do serviço de pesquisa de endereços. |
-| `TILE_URL` | Não | Modelo de endereço dos tiles do mapa. |
-| `TILE_DARK_URL` | Não | Modelo de endereço dos tiles do mapa no tema escuro. |
-| `USER_AGENT_PACKAGE` | Não | Identificador enviado aos serviços de mapa. |
+| API_BASE_URL | Sim | Endereço base da API PPA (ex.: https://ppa.exemplo.pt). |
+| API_PATH | Não | Prefixo da API (por omissão /api/v1). |
+| GAME_BASE_URL | Não | Endereço base dos jogos servidos pelo painel Motoristas (ex.: https://motoristas.exemplo.pt). Se vazio, os jogos não são mostrados. |
+| NOMINATIM_URL | Não | Serviço de geocodificação (por omissão Nominatim público). |
+| TILE_URL | Não | Modelo de tiles do mapa (claro). |
+| TILE_DARK_URL | Não | Modelo de tiles do mapa (escuro). |
+| USER_AGENT_PACKAGE | Não | Identificador enviado a serviços de mapa. |
 
-Exemplo de compilação (substitua o valor entre parênteses pelo endereço do ambiente):
+Sem API_BASE_URL, o aplicativo falha de forma explícita na inicialização.
 
-```bash
-flutter build apk --release --dart-define=API_BASE_URL=(endereco-da-api)
-```
+### Configuração Android (Gradle)
 
-Sem `API_BASE_URL`, o aplicativo falha de forma explícita na inicialização.
+Em android/gradle.properties (ou via -PAPP_ID=... -PAPP_LINK_HOST=...):
 
-## Execução local
+| Propriedade | Descrição |
+|---|---|
+| APP_ID | applicationId Android final (ex.: pt.carrismetropolitana.passageiro). |
+| APP_LINK_HOST | Host HTTPS do App Link (ex.: ppa.<dominio-TML>), sem https://. Deve coincidir com o host da API e com o assetlinks.json. |
 
-1. Instalar as dependências do Flutter.
-2. Executar ou compilar informando `API_BASE_URL` para o ambiente local.
-3. Configurar o host do App Link no manifesto Android para o domínio usado no ambiente.
+### Assinatura Android
 
-## Build e distribuição
+1. Copiar android/key.properties.example para android/key.properties (não versionar) e preencher com a keystore da TML.
+2. Sem key.properties, o build de release usa a chave de debug (apenas para validação local; não publicar).
+3. Para Play Console: usar Play App Signing e o AAB.
 
-- O build de release deve informar `API_BASE_URL`.
-- A assinatura Android (keystore e arquivo de propriedades) não é versionada.
-- O deep link por App Link exige configuração do domínio e do arquivo de verificação no servidor.
+### iOS
+
+- Bundle ID: ajustar PRODUCT_BUNDLE_IDENTIFIER em ios/Runner.xcodeproj (atual: com.example.carrisPassageiro).
+- Assinatura/Team: configurar no Xcode com a conta Apple da TML.
+- O Info.plist já inclui o scheme passaporaqui e as descrições de uso de câmara/fotos.
+
+## Build
+
+~~~bash
+flutter pub get
+flutter analyze
+
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://ppa.exemplo.pt \
+  --dart-define=GAME_BASE_URL=https://motoristas.exemplo.pt \
+  --dart-define=TILE_URL=https://tiles.exemplo.pt/{z}/{x}/{y}.png \
+  --dart-define=TILE_DARK_URL=https://tiles.exemplo.pt/dark/{z}/{x}/{y}.png \
+  --dart-define=NOMINATIM_URL=https://geocoder.exemplo.pt
+~~~
+
+Para Android com APP_ID/APP_LINK_HOST diferentes:
+~~~bash
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://ppa.exemplo.pt \
+  -PAPP_ID=pt.carrismetropolitana.passageiro \
+  -PAPP_LINK_HOST=ppa.exemplo.pt
+~~~
+
+Nota: o Flutter pode não repassar -P ao Gradle em todas as versões; nesse caso editar android/gradle.properties antes do build.
+
+Para iOS:
+~~~bash
+flutter build ipa --release --dart-define=API_BASE_URL=https://ppa.exemplo.pt --dart-define=GAME_BASE_URL=https://motoristas.exemplo.pt
+~~~
+
+## Login e deep links
+
+1. O app solicita o link (POST /api/v1/auth/login); o e-mail contém https://<host>/verify?token=<magic token>.
+2. Android: o App Link abre a app; a app chama GET /api/v1/auth/verify?token=... e recebe o JWT.
+3. iOS: o browser abre /verify; com AUTH_AFTER_VERIFY_REDIRECT_URL=passaporaqui://verify no servidor, a página redireciona para o scheme; a app chama /api/v1/auth/verify e inicia sessão.
+4. Publicar https://<host>/.well-known/assetlinks.json com o package name (APP_ID) e o SHA-256 da chave de assinatura (Play App Signing ou keystore).
+5. Universal Links iOS não são necessários para este fluxo (é usado o scheme + redirect do servidor).
+
+## Testes mínimos
+
+- flutter analyze: 0 erros (avisos de lint não bloqueiam).
+- Instalar em Android e iOS; abrir a app; login por link; onboarding; mapa/check-in; jogos; favoritos; reservas; logout.
+- Testar App Link Android (link /verify abre a app) e redirect iOS (passaporaqui://).
+- Com GAME_BASE_URL vazio, confirmar que a secção de jogos não é apresentada.
 
 ## Observações
 
-- O repositório contém apenas o código-fonte do aplicativo e os assets do produto.
-- O iOS ainda não possui deep link configurado neste projeto; apenas o scheme próprio e o App Link Android estão previstos.
-- Não há credenciais, chaves ou endereços de infraestrutura no repositório.
+- O repositório contém apenas o código-fonte do aplicativo e os assets do produto; não contém credenciais, keystores nem configurações Firebase.
+- Backend, SQL e configuração de servidor estão no projeto da API PPA e no pacote de entrega.
+- A assinatura de loja e os IDs finais são fornecidos pela TML.
 
 ## Licença
 

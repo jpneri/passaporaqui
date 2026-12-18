@@ -3,6 +3,7 @@ import 'package:carris_passageiro/utils/tap_feedback.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:carris_passageiro/colaborador/colaborador_indicacao2_confirm_page.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 class ColaboradorIndicacao2Page extends StatefulWidget {
   const ColaboradorIndicacao2Page({Key? key}) : super(key: key);
@@ -278,7 +279,7 @@ class _ColaboradorIndicacao2PageState extends State<ColaboradorIndicacao2Page> {
                                       children: [
                                         TileLayer(
                                           urlTemplate:
-                                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                              ApiConfig.tileUrl,
                                           userAgentPackageName:
                                               'com.example.carris_passageiro',
                                         ),

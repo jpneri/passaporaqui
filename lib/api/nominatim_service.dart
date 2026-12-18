@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:carris_passageiro/api/api_config.dart';
 
 /// Busca endereços via Nominatim (OpenStreetMap), restringindo a Portugal.
 class NominatimService {
-  final String userAgent = "Carris PPA";
+  final String userAgent = ApiConfig.userAgentPackage;
 
   /// Busca endereços em Portugal. Retorna lista de resultados e imprime nos logs.
   /// [endereco]: texto livre (rua, localidade, etc.).
@@ -27,7 +28,7 @@ class NominatimService {
     // Restringir a Portugal: countrycodes=pt
     final query = Uri.encodeComponent('$trimmed, Portugal');
     final url = Uri.parse(
-      'https://nominatim.openstreetmap.org/search?q=$query&format=json&countrycodes=pt',
+      '${ApiConfig.nominatimUrl}/search?q=$query&format=json&countrycodes=pt',
     );
 
     // ignore: avoid_print

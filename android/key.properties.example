@@ -1,0 +1,6 @@
+# Copiar para android/key.properties e preencher com a keystore da TML.
+# Este ficheiro (e a keystore) NAO devem ser versionados.
+storeFile=/caminho/para/carris-ppa-release.jks
+storePassword=ALTERE
+keyAlias=carris-ppa
+keyPassword=ALTERE

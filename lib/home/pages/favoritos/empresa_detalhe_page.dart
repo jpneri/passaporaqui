@@ -6,6 +6,7 @@ import 'package:carris_passageiro/api/reservas_service.dart';
 import 'package:carris_passageiro/models/estabelecimento_detalhe.dart';
 import 'package:carris_passageiro/services/preferences_service.dart';
 import 'package:carris_passageiro/home/pages/profile_page.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 /// Converte valor vindo do JSON (List<dynamic> ou null) para List<String> sem cast direto.
 List<String> _hashtagsToList(dynamic value) {
@@ -733,7 +734,7 @@ class _EmpresaMapaCardInterativo extends StatelessWidget {
                     children: [
                       TileLayer(
                         urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            ApiConfig.tileUrl,
                         userAgentPackageName: 'com.example.carris_passageiro',
                       ),
                       MarkerLayer(

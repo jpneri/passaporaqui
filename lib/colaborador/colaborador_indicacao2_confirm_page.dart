@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:carris_passageiro/utils/tap_feedback.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 class ColaboradorIndicacao2ConfirmPage extends StatelessWidget {
   final String nome;
@@ -83,7 +84,7 @@ class ColaboradorIndicacao2ConfirmPage extends StatelessWidget {
                             children: [
                               TileLayer(
                                 urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    ApiConfig.tileUrl,
                                 userAgentPackageName:
                                     'com.example.carris_passageiro',
                               ),

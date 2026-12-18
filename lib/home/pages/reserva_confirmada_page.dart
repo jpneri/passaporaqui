@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:carris_passageiro/api/reservas_service.dart';
 import 'package:carris_passageiro/services/preferences_service.dart';
+import 'package:carris_passageiro/api/api_config.dart';
 
 class ReservaConfirmadaPage extends StatelessWidget {
   /// Dados da reserva (da listagem), incluindo latitude/longitude para o mapa.
@@ -187,7 +188,7 @@ class ReservaConfirmadaPage extends StatelessWidget {
                                                 children: [
                                                   TileLayer(
                                                     urlTemplate:
-                                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                                        ApiConfig.tileUrl,
                                                     userAgentPackageName:
                                                         'com.example.carris_passageiro',
                                                   ),
